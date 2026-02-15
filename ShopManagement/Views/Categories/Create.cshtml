@@ -1,0 +1,71 @@
+﻿@model ShopManagement.DTOs.CategoryDto
+
+@{
+    ViewData["Title"] = "Add New Category";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Category</h3>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post" enctype="multipart/form-data" class="row g-3">
+
+                <div class="col-md-6">
+                    <label asp-for="CategoryName" class="form-label fw-bold">Category Name</label>
+                    <input asp-for="CategoryName" class="form-control form-control-lg" placeholder="Enter category name" />
+                    <span asp-validation-for="CategoryName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ImageFile" class="form-label fw-bold">Category Image</label>
+                    <input asp-for="ImageFile" type="file" class="form-control form-control-lg" accept="image/*" onchange="previewImage(event)" />
+                    <span asp-validation-for="ImageFile" class="text-danger"></span>
+                </div>
+
+                <!-- Image preview -->
+                <div class="col-12" id="imagePreviewContainer" style="display:none;">
+                    <label class="form-label fw-bold">Image Preview</label>
+                    <div class="border p-3 text-center" style="max-width:300px;">
+                        <img id="imagePreview" src="#" alt="Preview Image" class="img-fluid img-thumbnail" />
+                    </div>
+                </div>
+
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-success btn-lg me-2">
+                        <i class="bi bi-plus-circle"></i> Add Category
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-arrow-left-circle"></i> Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function previewImage(event) {
+            const input = event.target;
+            const container = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    container.style.display = 'block'; // Show container
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                container.style.display = 'none'; // Hide container if no file
+                preview.src = '#';
+            }
+        }
+    </script>
+}

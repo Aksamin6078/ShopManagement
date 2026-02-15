@@ -1,0 +1,116 @@
+﻿@model IEnumerable<ShopManagement.ViewModels.SaleDto>
+@{
+    ViewData["Title"] = "Sales";
+    var search = ViewBag.Search as string;
+
+    // Group sales by month for summary
+    var monthlySales = Model
+        .GroupBy(s => new { s.Date.Year, s.Date.Month })
+        .Select(g => new
+        {
+            Year = g.Key.Year,
+            Month = g.Key.Month,
+            TotalAmount = g.Sum(s => s.TotalPaid + s.Discount),
+            TotalItems = g.Sum(s => s.SaleItems?.Sum(i => i.Quantity) ?? 0)
+        })
+        .OrderBy(ms => ms.Year).ThenBy(ms => ms.Month)
+        .ToList();
+
+    decimal grandTotalAmount = monthlySales.Sum(ms => ms.TotalAmount);
+    int grandTotalItems = monthlySales.Sum(ms => ms.TotalItems);
+}
+
+<h2>Sales</h2>
+
+<div class="mb-3">
+    <form method="get" asp-action="Index" class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Search by customer name, code, or phone" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="col-auto">
+            <a asp-action="Create" class="btn btn-success">+ Create Sale</a>
+        </div>
+    </form>
+</div>
+
+@if (TempData["success"] != null)
+{
+    <div class="alert alert-success">@TempData["success"]</div>
+}
+
+<h4>All Sales</h4>
+<table class="table table-bordered table-striped">
+    <thead class="table-light">
+        <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Total Paid</th>
+            <th>Discount</th>
+            <th>Items</th>
+@*          <th>Created By</th>*@
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-center">No sales found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var sale in Model)
+            {
+                var totalItems = sale.SaleItems?.Sum(i => i.Quantity) ?? 0;
+
+                <tr>
+                    <td>@sale.Date.ToString("yyyy-MM-dd")</td>
+                    <td>@sale.CustomerName</td>
+                    <td>@sale.TotalPaid.ToString("C")</td>
+                    <td>@sale.Discount.ToString("C")</td>
+                    <td>@totalItems</td>
+@*                      <td>@sale.CreatedBy</td>*@
+                    <td>
+                        <a asp-action="Details" asp-route-id="@sale.SaleId" class="btn btn-info btn-sm">View</a>
+                        <a asp-action="Edit" asp-route-id="@sale.SaleId" class="btn btn-warning btn-sm">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@sale.SaleId" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this sale?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<h4>Monthly Summary</h4>
+<table class="table table-bordered table-striped">
+    <thead class="table-light">
+        <tr>
+            <th>Month</th>
+            <th>Total Items Sold</th>
+            <th>Total Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ms in monthlySales)
+        {
+            <tr>
+                <td>@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(ms.Month) @ms.Year</td>
+                <td>@ms.TotalItems</td>
+                <td>@ms.TotalAmount.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="table-secondary">
+            <th>Grand Total</th>
+            <th>@grandTotalItems</th>
+            <th>@grandTotalAmount.ToString("C")</th>
+        </tr>
+    </tfoot>
+</table>

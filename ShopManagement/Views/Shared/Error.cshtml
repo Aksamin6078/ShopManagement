@@ -1,0 +1,22 @@
+﻿           @model ShopManagement.Models.ErrorViewModel
+
+           @{
+               ViewData["Title"] = "Error";
+           }
+
+           <div class="container mt-5">
+               <div class="alert alert-danger">
+                   <h2 class="alert-heading">Oops! Something went wrong.</h2>
+                   <p>An unexpected error occurred while processing your request.</p>
+
+                   @if (Model.ShowRequestId)
+                   {
+                       <p>
+                           <strong>Request ID:</strong> <code>@Model.RequestId</code>
+                       </p>
+                   }
+
+                   <a asp-action="Index" asp-controller="Home" class="btn btn-primary mt-2">Back to Home</a>
+               </div>
+           </div>
+          

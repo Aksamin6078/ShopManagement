@@ -1,0 +1,37 @@
+﻿@model ShopManagement.DTOs.ProductDto
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="row g-0">
+            <div class="col-md-4 text-center p-3">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.ProductName" />
+                }
+                else
+                {
+                    <img src="~/uploads/images/NoImg.png" class="img-fluid rounded" alt="No Image Available" />
+                }
+            </div>
+            <div class="col-md-8">
+                <div class="card-body">
+                    <h3 class="card-title">@Model.ProductName</h3>
+                    <p class="card-text"><strong>Category:</strong> @Model.CategoryName</p>
+                    <p class="card-text"><strong>Cost Price:</strong> @Model.CostPrice.ToString("C")</p>
+                    <p class="card-text"><strong>Selling Price:</strong> @Model.SellingPrice.ToString("C")</p>
+                    <p class="card-text"><strong>Stock:</strong> @Model.Stock</p>
+                    <p class="card-text"><strong>Availability:</strong> @(Model.IsAvailable ? "Available" : "Out of stock")</p>
+                    <p class="card-text"><strong>Description:</strong></p>
+                    <p>@Model.Description</p>
+
+                    <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-primary">Edit</a>
+                    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

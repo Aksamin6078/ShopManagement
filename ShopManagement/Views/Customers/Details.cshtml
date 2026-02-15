@@ -1,0 +1,42 @@
+﻿@model ShopManagement.DTOs.CustomerDto
+
+@{
+    ViewData["Title"] = "Customer Details";
+}
+
+<h1>Customer Details</h1>
+
+<div class="card mb-3" style="max-width: 600px;">
+    <div class="row g-0">
+        <div class="col-md-4">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" class="img-fluid rounded-start" alt="Customer Image" />
+            }
+            else
+            {
+                <img src="~/images/no-image.png" class="img-fluid rounded-start" alt="No Image" />
+            }
+        </div>
+        <div class="col-md-8">
+            <div class="card-body">
+                <h5 class="card-title">@Model.CustomerName (@Model.CustomerCode)</h5>
+                <p class="card-text"><strong>Email:</strong> @Model.Email</p>
+                <p class="card-text"><strong>Phone:</strong> @Model.Phone</p>
+                <p class="card-text"><strong>Address:</strong> @Model.Address</p>
+                <p class="card-text"><strong>City:</strong> @Model.City</p>
+                <p class="card-text"><strong>Loyalty Points:</strong> @Model.LoyaltyPoints</p>
+                <p class="card-text"><strong>Status:</strong> @(Model.IsActive ? "Active" : "Inactive")</p>
+                <p class="card-text"><strong>Notes:</strong> @Model.Notes</p>
+                <p class="card-text"><small class="text-muted">Created at: @Model.CreatedAt.ToLocalTime()</small></p>
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <p class="card-text"><small class="text-muted">Last updated: @Model.UpdatedAt.Value.ToLocalTime()</small></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-primary">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back</a>
